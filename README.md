@@ -46,9 +46,25 @@ interface plugin {
 }
 
 world panel-plugin {
+    import host;
+
     export plugin;
 }
 ```
+
+### `host` 能力面（插件可配置的前提）
+
+插件要"可配置"就必须有受控的对外通道。原骨架 world 只有 export、没有任何 import，
+插件既读不到配置、也拿不到凭据、更无法访问网络。因此在 `0.x` 阶段补上 `interface host`：
+
+| 函数 | 作用 | 安全边界 |
+| --- | --- | --- |
+| `get-config()` | 返回解析后的**非敏感**配置（manifest `config` 默认值 + 用户设置） | 值全部由宿主提供，插件读不到任意文件 |
+| `get-credential(key)` | 按 key 取凭据，值由宿主从 **OS keychain** 读取 | 只能拿到 manifest `credentials` 声明过的 key；插件不得持久化 |
+| `http-get(url, headers)` | 受白名单限制的 HTTP GET | 宿主按 `base_url` 主机 + `allow_http_hosts` 做 allowlist，插件无法直连 socket |
+
+> 经验：WIT 的 `variant` case **只允许一个 payload 类型**，`badge(badge-status, string)`
+> 这种写法非法；多字段请用 `record`（本项目用 `badge-view`）。
 
 - 包名与版本是强制的：`terrazzo-works:plugin@1.0.0`，对应 manifest 中的 `"api_version": "1.0"`。
 - 插件**只导出** `plugin.fetch`，不导出任何构造函数或其他符号。
