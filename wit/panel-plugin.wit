@@ -1,0 +1,26 @@
+package terrazzo-works:plugin@1.0.0;
+
+interface types {
+    enum badge-status { ok, warn, error }
+
+    /// Payload of a badge block: a status (drives host-side colouring) plus its label.
+    record badge-view {
+        status: badge-status,
+        text: string,
+    }
+
+    variant display-block {
+        text(string),
+        %list(list<string>),
+        badge(badge-view),
+    }
+}
+
+interface plugin {
+    use types.{display-block};
+    fetch: func() -> list<display-block>;
+}
+
+world panel-plugin {
+    export plugin;
+}

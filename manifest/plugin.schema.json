@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://terrazzo-works.github.io/panel-spec/manifest/plugin.schema.json",
+  "title": "Terrazzo Panel Plugin Manifest",
+  "description": "Declarative manifest for a Terrazzo Panel plugin (plugin.json). The manifest never contains secret values: the `credentials` property only declares which credentials the plugin needs, and the host resolves the actual values from the OS keychain and exposes them through host functions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "api_version", "entry", "trigger", "limits"],
+  "properties": {
+    "id": {
+      "description": "Reverse-DNS style unique identifier of the plugin.",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128,
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$",
+      "examples": ["works.terrazzo.gotify-inbox"]
+    },
+    "name": {
+      "description": "Human readable display name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "version": {
+      "description": "Plugin version (Semantic Versioning 2.0.0).",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$",
+      "examples": ["0.1.0"]
+    },
+    "api_version": {
+      "description": "Host plugin ABI version this plugin was built against. Locked to the terrazzo-works:plugin@1.0.0 contract.",
+      "type": "string",
+      "const": "1.0"
+    },
+    "description": {
+      "description": "Optional short description shown in the plugin manager.",
+      "type": "string",
+      "maxLength": 512
+    },
+    "author": {
+      "description": "Optional author / maintainer information.",
+      "type": "string",
+      "maxLength": 128
+    },
+    "license": {
+      "description": "Optional SPDX license identifier.",
+      "type": "string",
+      "maxLength": 64
+    },
+    "entry": {
+      "description": "Relative path (inside the plugin package) to the WebAssembly component implementing the `plugin` world export.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]+\\.wasm$",
+      "examples": ["plugin.wasm"]
+    },
+    "trigger": {
+      "description": "When the host should invoke the plugin's `fetch` export.",
+      "oneOf": [
+        {
+          "title": "interval",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "seconds"],
+          "properties": {
+            "type": { "const": "interval" },
+            "seconds": {
+              "description": "Polling interval in seconds.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400
+            }
+          }
+        },
+        {
+          "title": "on_visible",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "on_visible" }
+          }
+        }
+      ]
+    },
+    "limits": {
+      "description": "Per-invocation sandbox limits enforced by the host runtime.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["memory_mib", "timeout_ms", "fuel"],
+      "properties": {
+        "memory_mib": {
+          "description": "Hard cap on linear memory allocated to the instance.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "timeout_ms": {
+          "description": "Wall-clock deadline for a single `fetch` call.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600000
+        },
+        "fuel": {
+          "description": "Instruction budget consumed by a single `fetch` call.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "credentials": {
+      "description": "Credential requirements declared by the plugin. This is schema only: no credential values are stored in the manifest. The host resolves values from the OS keychain and passes them to the plugin via host functions.",
+      "type": "array",
+      "maxItems": 32,
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label"],
+        "properties": {
+          "key": {
+            "description": "Lookup key used with the host keychain host function.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "examples": ["gotify.token"]
+          },
+          "label": {
+            "description": "Human readable label shown in the plugin's settings UI.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "secret": {
+            "description": "Whether the value must be masked in the UI and stored as a secret.",
+            "type": "boolean",
+            "default": true
+          },
+          "required": {
+            "description": "Whether the plugin refuses to run when the credential is missing.",
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "config": {
+      "description": "Optional JSON Schema describing the non-secret settings the plugin accepts. Rendered by the host as a settings form.",
+      "type": "object"
+    }
+  }
+}
