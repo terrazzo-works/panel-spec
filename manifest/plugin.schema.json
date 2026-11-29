@@ -28,9 +28,9 @@
       "examples": ["0.1.0"]
     },
     "api_version": {
-      "description": "Host plugin ABI version this plugin was built against. Locked to the terrazzo-works:plugin@1.0.0 contract.",
+      "description": "Host plugin ABI version this plugin was built against. Locked to the terrazzo-works:plugin@2.0.0 contract.",
       "type": "string",
-      "const": "1.0"
+      "const": "2.0"
     },
     "description": {
       "description": "Optional short description shown in the plugin manager.",

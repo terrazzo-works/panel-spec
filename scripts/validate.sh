@@ -22,7 +22,7 @@ fi
 jq -e '
   .["$schema"] and
   (.required | index(["id","name","version","api_version","entry","trigger","limits"])) and
-  .properties.api_version.const == "1.0" and
+  .properties.api_version.const == "2.0" and
   (.properties.trigger.oneOf | map(.properties.type.const) | sort) == ["interval","on_visible"] and
   (.properties.limits.required | sort) == ["fuel","memory_mib","timeout_ms"] and
   .properties.credentials.items.additionalProperties == false and
@@ -36,7 +36,7 @@ for f in "$(dirname "$0")"/../manifest/examples/*.plugin.json; do
     (.id | type == "string") and
     (.name | type == "string") and
     (.version | type == "string") and
-    (.api_version == "1.0") and
+    (.api_version == "2.0") and
     (.entry | test("\\.wasm$")) and
     (.trigger.type == "interval" or .trigger.type == "on_visible") and
     (.limits.memory_mib > 0 and .limits.timeout_ms > 0 and .limits.fuel > 0) and
