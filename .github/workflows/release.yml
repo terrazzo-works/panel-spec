@@ -57,7 +57,19 @@ jobs:
               -f tag_name="$GITHUB_REF_NAME" > notes.json
           fi
 
-          { echo "## $GITHUB_REF_NAME"; echo ""; jq -r .body notes.json; } > notes.md
+          {
+            echo "## $GITHUB_REF_NAME"
+            echo ""
+            jq -r .body notes.json
+            echo ""
+            echo "### Commits"
+            echo ""
+            if [ -n "$PREV" ]; then
+              git log --no-merges --pretty='- %h %s (%an)' "$PREV..$GITHUB_REF_NAME"
+            else
+              git log --no-merges --pretty='- %h %s (%an)' --max-count=50 "$GITHUB_REF_NAME"
+            fi
+          } > notes.md
 
           args=( "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag )
           if [ "$PRERELEASE" = "true" ]; then
